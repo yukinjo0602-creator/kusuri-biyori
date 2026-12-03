@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>くすり日和 — 毎朝の天気と薬学ニュース</title>
+  <meta name="theme-color" content="#215a53">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="くすり日和">
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AgMAAABAo+6hAAAACVBMVEX////1piMhWlP9V9JWAAABGElEQVR42u3ZwQmDMBQG4D+iID05Qs+dwiFs6Tjeu4k4hFP07AgeBUV7ECTGJL4WQSm/B1+xHy/JS2OwqgJfHAGoqampqf9fh95vxxJ3ee4SKMW6AzBWUt3MJ4Ge0nZC3U+hkulmEbZ0tWhi17kcjejXvdGjXX4nwxMALi+jNo7crXbeHmU9tSDU+SLoBeeaP58Oj+5JsvqwX+55cKlEKyPuWpN0tXR9OjFL4tWhOUivVikARNK5TIyO+HU0NyCqYAZk8h1Q3bmKtw6lPV++cysp7LntWL+s6cHRfG3VrUO3nEtqamrEDhJbtauZ6693NmX5V+4xhVvO2aGmpqY+WOfO23ng3AwCYe7YuQ0pvrGhpqampj6t/gCxSy1k0vyghgAAAABJRU5ErkJggg==">
+  <style>
+    :root{--bg:#f9f7f3;--card:#fff;--sub:#f1eee8;--ink:#1f2933;--ink2:#5b6773;--muted:#828e99;--line:#e4dfd7;--pri:#215a53;--pri-t:#e6f2f0;--warm:#d97706;--err:#b91c1c;--err-bg:#fef2f2;--err-b:#fecaca}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+    header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+    .h-in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:9px}
+    .mark{width:30px;height:30px;border-radius:8px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+    h1{margin:0;font-size:18px;letter-spacing:.03em}
+    .sub{font-size:11px;color:var(--ink2)}
+    .h-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+    .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+    main{max-width:960px;margin:0 auto;padding:16px 14px calc(32px + env(safe-area-inset-bottom));display:grid;gap:16px}
+    @media(min-width:860px){main{grid-template-columns:330px minmax(0,1fr);align-items:start}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    select{border:1px solid var(--line);background:var(--sub);color:var(--ink);border-radius:7px;padding:6px 10px;font-size:13px;font-weight:600}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .temp{font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+    .cond{font-size:13px;color:var(--ink2);margin-top:4px}
+    .stats{text-align:right;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+    .adv{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--pri-t);color:#17453f;font-size:12.5px;line-height:1.55}
+    .lbl{font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+    .hr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .hr-cell{background:var(--sub);border-radius:8px;padding:7px 4px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+    .dy-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+    .dy-row{display:grid;grid-template-columns:56px 26px 40px 1fr;align-items:center;gap:6px;font-size:12.5px;font-variant-numeric:tabular-nums}
+    .dy-t{text-align:right}
+    .pop{color:#1d6fa5;font-size:12px}
+    .urgent{background:var(--err-bg);border:1px solid var(--err-b);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+    .urgent-t{font-size:12px;font-weight:700;color:var(--err);margin-bottom:4px}
+    .urgent a{display:block;color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+    .tabs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex-shrink:0;border:none;background:var(--sub);color:var(--ink2);padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+    .tab.on{background:var(--pri);color:#fff}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+    .search{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;background:var(--bg)}
+    .chip{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer}
+    .chip.on{background:var(--pri-t);border-color:var(--pri);color:var(--pri)}
+    .feed{display:grid;gap:10px;margin-top:12px}
+    .n-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    .n-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+    .badge{padding:2px 7px;border-radius:4px;font-weight:700;font-size:11px}
+    .c-approval{background:#e5effa;color:#1d4e89}.c-safety{background:#fdece0;color:#9a3412}.c-pharmacy{background:#e3f3ee;color:#1c5d51}.c-research{background:#ebeafa;color:#3730a3}
+    .n-title{margin:0;font-size:14.5px;font-weight:600;line-height:1.45}
+    .n-title a{color:var(--ink);text-decoration:none}
+    .n-sum{margin:6px 0 0;font-size:12.5px;color:var(--ink2)}
+    .save{border:none;background:none;font-size:16px;cursor:pointer;color:var(--muted);padding:0 4px}
+    .save.on{color:var(--warm)}
+    .empty{text-align:center;color:var(--ink2);padding:28px 12px;font-size:13px}
+    .banner{background:var(--pri-t);border-bottom:1px solid var(--line);padding:9px 14px;font-size:12px;color:#17453f;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="h-in">
+      <div class="brand">
+        <div class="mark">＋</div>
+        <div><h1>くすり日和</h1><div class="sub">毎朝の天気と薬学ニュース</div></div>
+      </div>
+      <div class="h-right">
+        <span id="today"></span>
+        <button id="reload" class="btn" type="button">更新</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="ios-tip" class="banner" hidden>
+    <span>Safari下の <strong>共有（□↑）→「ホーム画面に追加」</strong> でアプリのように開けます</span>
+    <button id="ios-close" class="btn" type="button">✕</button>
+  </div>
+
+  <main>
+    <section class="card" aria-label="天気予報">
+      <div class="row">
+        <strong style="font-size:15px">今日の天気</strong>
+        <select id="city" aria-label="地域を選択">
+          <option value="福岡" selected>福岡</option>
+          <option value="東京">東京</option>
+          <option value="大阪">大阪</option>
+          <option value="名古屋">名古屋</option>
+          <option value="札幌">札幌</option>
+          <option value="仙台">仙台</option>
+          <option value="京都">京都</option>
+          <option value="広島">広島</option>
+          <option value="横浜">横浜</option>
+          <option value="那覇">那覇</option>
+        </select>
+      </div>
+      <div id="w-box"><div class="empty">気象庁の予報を読み込み中…</div></div>
+    </section>
+
+    <section aria-label="薬学ニュース">
+      <div id="urgent" class="urgent" hidden></div>
+      <div class="card" style="padding:12px 14px">
+        <div class="tabs" id="tabs">
+          <button class="tab on" data-c="all">すべて <span id="n-all">0</span></button>
+          <button class="tab" data-c="approval">新薬・承認 <span id="n-approval">0</span></button>
+          <button class="tab" data-c="safety">PMDA・安全性情報 <span id="n-safety">0</span></button>
+          <button class="tab" data-c="pharmacy">調剤・薬局 <span id="n-pharmacy">0</span></button>
+          <button class="tab" data-c="research">研究・学会 <span id="n-research">0</span></button>
+        </div>
+        <div class="tools">
+          <input id="q" class="search" type="search" placeholder="キーワード検索（回収・薬価・薬剤師）">
+          <button id="f-off" class="chip" type="button">PMDA公式</button>
+          <button id="f-sav" class="chip" type="button">保存済み</button>
+        </div>
+      </div>
+      <div id="feed" class="feed"><div class="card empty">薬学ニュースを読み込み中…</div></div>
+    </section>
+  </main>
+
+  <script>
+    const CITIES={
+      福岡:{lat:33.5902,lon:130.4017,jma:'400000'},東京:{lat:35.6762,lon:139.6503,jma:'130000'},
+      大阪:{lat:34.6937,lon:135.5023,jma:'270000'},名古屋:{lat:35.1815,lon:136.9066,jma:'230000'},
+      札幌:{lat:43.0618,lon:141.3545,jma:'016000'},仙台:{lat:38.2682,lon:140.8694,jma:'040000'},
+      京都:{lat:35.0116,lon:135.7681,jma:'260000'},広島:{lat:34.3853,lon:132.4553,jma:'340000'},
+      横浜:{lat:35.4437,lon:139.6380,jma:'140000'},那覇:{lat:26.2124,lon:127.6809,jma:'471000'}
+    };
+    const FEEDS=[
+      {name:'PMDA',url:'https://www.pmda.go.jp/rss_015.xml',off:true,def:'safety'},
+      {name:'薬事日報',url:'https://www.yakuji.co.jp/feed',off:false,def:'pharmacy'},
+      {name:'AnswersNews',url:'https://answers.ten-navi.com/pharmanews/feed/',off:false,def:'approval'}
+    ];
+    const CATS={approval:'新薬・承認',safety:'PMDA・安全性情報',pharmacy:'調剤・薬局',research:'研究・学会'};
+    const WDAYS=['日','月','火','水','木','金','土'];
+    const st={city:localStorage.getItem('kb_s_city')||'福岡',cat:'all',q:'',off:false,sav:false,saved:new Set(JSON.parse(localStorage.getItem('kb_s_sav')||'[]')),news:[]};
+    const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    const iconOf=code=>{const c=+code;if(c===100)return'☀️';if(c>=400||[104,105,204,205,304].includes(c))return'❄️';if(c>=300||[102,103,112,202,203,212,213,214].includes(c))return'🌧️';if(c>=200&&c<300)return c===201?'⛅':'☁️';return'🌤️';};
+    const omIcon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c>=71&&c<=86?'❄️':c>=51?'🌧️':'☁️';
+
+    function advice(pop,max,min){
+      const a=[];
+      a.push(pop>=60?'降水確率が高いため、傘をお持ちください。':pop>=30?'にわか雨の可能性があるため、折りたたみ傘があると安心です。':'傘は必要なさそうです。');
+      a.push(max<=10?'冷え込みます。厚手のコートで防寒を。':max<=16?'肌寒い陽気です。羽織るものがあると快適です。':max<=23?'過ごしやすい気温です。長袖や薄手の羽織りがちょうどよいでしょう。':'暖かい陽気です。体温調節しやすい服装で。');
+      if(max-min>=10)a.push(`寒暖差（${Math.round(max-min)}°C）にご注意ください。`);
+      return a.join(' ');
+    }
+
+    async function loadWeather(){
+      const box=document.getElementById('w-box');
+      const c=CITIES[st.city]||CITIES['福岡'];
+      try{
+        const [jma,om]=await Promise.all([
+          fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${c.jma}.json`).then(r=>r.json()),
+          fetch(`https://api.open-meteo.com/v1/jma?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=7`).then(r=>r.json())
+        ]);
+        const s=jma[0],w=jma[1];
+        const wText=(s.timeSeries[0].areas[0].weathers[0]||'').replace(/\u3000+/g,' ').trim();
+        const tCode=s.timeSeries[0].areas[0].weatherCodes[0];
+        const popsByD={};
+        s.timeSeries[1].timeDefines.forEach((dt,i)=>{const d=dt.slice(0,10),v=+s.timeSeries[1].areas[0].pops[i];if(!isNaN(v))popsByD[d]=Math.max(popsByD[d]||0,v);});
+        const wkW=w.timeSeries[0].areas[0],wkT=w.timeSeries[1].areas[0];
+        const days=w.timeSeries[0].timeDefines.map((dt,i)=>{
+          const d=dt.slice(0,10);
+          const pop=popsByD[d]!==undefined?popsByD[d]:(wkW.pops[i]!==''?+wkW.pops[i]:0);
+          const mn=wkT.tempsMin[i]!==''?+wkT.tempsMin[i]:Math.round(om.daily.temperature_2m_min[i]||om.current.temperature_2m);
+          const mx=wkT.tempsMax[i]!==''?+wkT.tempsMax[i]:Math.round(om.daily.temperature_2m_max[i]||om.current.temperature_2m);
+          const code=i===0?tCode:(i===1?s.timeSeries[0].areas[0].weatherCodes[1]:wkW.weatherCodes[i]);
+          return{d,mn,mx,pop,ic:iconOf(code)};
+        });
+        const curH=om.current.time.slice(0,13);
+        let idx=om.hourly.time.findIndex(t=>t.startsWith(curH));if(idx<0)idx=0;
+        const hrs=[];
+        for(let i=idx;i<Math.min(idx+18,om.hourly.time.length);i+=3){
+          hrs.push({h:om.hourly.time[i].slice(11,13)+':00',t:Math.round(om.hourly.temperature_2m[i]),ic:omIcon(om.hourly.weather_code[i])});
+        }
+        const td=days[0];
+        box.innerHTML=`
+          <div class="hero">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="font-size:38px">${td.ic}</div>
+              <div><div class="temp">${Math.round(om.current.temperature_2m)}°C</div><div class="cond">${esc(wText.split(' ')[0])}</div></div>
+            </div>
+            <div class="stats">
+              <div><strong>最高 ${td.mx}° / 最低 ${td.mn}°</strong></div>
+              <div>体感 ${Math.round(om.current.apparent_temperature)}°・湿度 ${om.current.relative_humidity_2m}%</div>
+              <div>降水確率 ${td.pop}%・風 ${Math.round(om.current.wind_speed_10m)}km/h</div>
+            </div>
+          </div>
+          <div class="adv"><strong>${esc(s.publishingOffice)} 予報：</strong>${esc(wText)}<br>${esc(advice(td.pop,td.mx,td.mn))}</div>
+          <div class="lbl">3時間ごとの気温</div>
+          <div class="hr-grid">${hrs.map(h=>`<div class="hr-cell"><div>${h.h}</div><div style="font-size:16px">${h.ic}</div><div><strong>${h.t}°</strong></div></div>`).join('')}</div>
+          <div class="lbl">週間予報（気象庁公式）</div>
+          <ul class="dy-list">${days.map((x,i)=>{const[,m,d]=x.d.split('-').map(Number);const lb=i===0?'今日':i===1?'明日':`${m}/${d}(${WDAYS[new Date(x.d).getDay()]})`;return`<li class="dy-row"><span>${lb}</span><span>${x.ic}</span><span class="pop">${x.pop}%</span><span class="dy-t">${x.mn}° / <strong>${x.mx}°</strong></span></li>`;}).join('')}</ul>
+        `;
+      }catch(e){box.innerHTML='<div class="empty">天気の取得に失敗しました。「更新」を押してください。</div>';}
+    }
+
+    function classify(t,s,f){
+      const x=`${t} ${s}`;
+      if(f.off){if(t.includes('[安全]')||/回収|副作用|安全性|適正使用|添付文書|ニトロソアミン/.test(x))return'safety';if(t.includes('[審査]')||/承認|審査|新薬|申請/.test(x))return'approval';if(/研究|治験|ガイドライン/.test(x))return'research';return'safety';}
+      if(/クラス[IⅠ1]|回収|副作用|安全性|PMDA|適正使用|供給停止|限定出荷/.test(x))return'safety';
+      if(/承認|新薬|薬価|上市|適応拡大|製造販売/.test(x))return'approval';
+      if(/調剤|薬局|薬剤師|処方箋|服薬指導|診療報酬/.test(x))return'pharmacy';
+      if(/研究|学会|論文|臨床試験|治験|創薬|iPS|再生医療/.test(x))return'research';
+      return f.def;
+    }
+
+    async function loadNews(){
+      const res=await Promise.allSettled(FEEDS.map(async f=>{
+        const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f.url)}`).then(x=>x.json());
+        return(r.items||[]).map(it=>{
+          const rawT=(it.title||'').replace(/\s+/g,' ').trim();
+          const sum=(it.description||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,95);
+          return{
+            id:it.link,title:rawT.replace(/^\[(安全|審査|健康被害救済|その他)\]\s*/,''),
+            link:it.link,sum:sum.length>15?sum+'…':'',pub:f.name,off:f.off,
+            cat:classify(rawT,sum,f),urg:f.off&&/クラス[IⅠ1]回収|緊急安全性情報|安全性速報/.test(rawT),
+            date:it.pubDate
+          };
+        });
+      }));
+      st.news=res.flatMap(r=>r.status==='fulfilled'?r.value:[]).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+      renderNews();
+    }
+
+    function renderNews(){
+      const cnt={all:st.news.length,approval:0,safety:0,pharmacy:0,research:0};
+      st.news.forEach(x=>cnt[x.cat]++);
+      Object.keys(cnt).forEach(k=>{const el=document.getElementById('n-'+k);if(el)el.textContent=cnt[k];});
+      const urg=st.news.filter(x=>x.urg);
+      const uEl=document.getElementById('urgent');
+      if(urg.length){uEl.hidden=false;uEl.innerHTML=`<div class="urgent-t">⚠ PMDA 重要安全情報</div>${urg.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('')}`;}else uEl.hidden=true;
+      const q=st.q.trim().toLowerCase();
+      const list=st.news.filter(x=>(st.cat==='all'||x.cat===st.cat)&&(!st.off||x.off)&&(!st.sav||st.saved.has(x.id))&&(!q||`${x.title} ${x.sum} ${x.pub}`.toLowerCase().includes(q)));
+      const feed=document.getElementById('feed');
+      if(!list.length){feed.innerHTML='<div class="card empty">一致するニュースがありません</div>';return;}
+      feed.innerHTML=list.map(x=>{
+        const d=new Date(x.date);const tm=isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const sv=st.saved.has(x.id);
+        return`<article class="n-card"><div class="n-meta"><div><span class="badge c-${x.cat}">${CATS[x.cat]}</span> <strong>${esc(x.pub)}</strong></div><div>${tm} <button class="save ${sv?'on':''}" data-id="${esc(x.id)}" type="button">${sv?'★':'☆'}</button></div></div><h3 class="n-title"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a></h3>${x.sum?`<p class="n-sum">${esc(x.sum)}</p>`:''}</article>`;
+      }).join('');
+    }
+
+    const now=new Date();
+    document.getElementById('today').textContent=`${now.getMonth()+1}/${now.getDate()}(${WDAYS[now.getDay()]})`;
+    const citySel=document.getElementById('city');citySel.value=CITIES[st.city]?st.city:'福岡';
+    citySel.onchange=e=>{st.city=e.target.value;localStorage.setItem('kb_s_city',st.city);loadWeather();};
+    document.getElementById('reload').onclick=()=>{loadWeather();loadNews();};
+    document.getElementById('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;st.cat=b.dataset.c;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t===b));renderNews();};
+    document.getElementById('q').oninput=e=>{st.q=e.target.value;renderNews();};
+    document.getElementById('f-off').onclick=e=>{st.off=!st.off;e.target.classList.toggle('on',st.off);renderNews();};
+    document.getElementById('f-sav').onclick=e=>{st.sav=!st.sav;e.target.classList.toggle('on',st.sav);renderNews();};
+    document.getElementById('feed').onclick=e=>{const b=e.target.closest('.save');if(!b)return;const id=b.dataset.id;st.saved.has(id)?st.saved.delete(id):st.saved.add(id);localStorage.setItem('kb_s_sav',JSON.stringify([...st.saved]));renderNews();};
+    const isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isStandalone=window.navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+    if(isIos&&!isStandalone&&!localStorage.getItem('kb_tip_off'))document.getElementById('ios-tip').hidden=false;
+    document.getElementById('ios-close').onclick=()=>{document.getElementById('ios-tip').hidden=true;localStorage.setItem('kb_tip_off','1');};
+    loadWeather();loadNews();
+  </script>
+</body>
+</html>
